@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Real-Time GitHub Profile SVG Generator (Deep Ocean Engineering Theme)
+ * Real-Time GitHub Profile SVG Generator (Technical Monograph / Carbon & Vermilion)
  *
  * Fetches live data for @gungzzlee directly from GitHub's GraphQL API (when GITHUB_TOKEN
  * is present, e.g. in GitHub Actions) with an automatic REST API + public contributions
  * fallback for local runs.
  *
- * Generates dark & light theme SVG cards in assets/generated/:
+ * Generates dark & light theme SVG plates in assets/generated/:
  *  - hero-dark.svg / hero-light.svg
  *  - stats-dashboard-dark.svg / stats-dashboard-light.svg
  *  - repos-spotlight-dark.svg / repos-spotlight-light.svg
@@ -24,91 +24,67 @@ const LANG_COLORS = {
   Dart: '#00B4AB',
   Python: '#3572A5',
   TypeScript: '#3178C6',
-  JavaScript: '#F1E05A',
+  JavaScript: '#E2B93B',
   Go: '#00ADD8',
   Java: '#B07219',
-  PHP: '#4F5D95',
+  PHP: '#6E77B8',
   Rust: '#DEA584',
   'C++': '#F34B7D',
-  C: '#555555',
+  C: '#6E7681',
   'C#': '#178600',
   Kotlin: '#A97BFF',
   Swift: '#F05138',
   HTML: '#E34C26',
-  CSS: '#563D7C',
+  CSS: '#6E5494',
   SCSS: '#C6538C',
   Vue: '#41B883',
   Blade: '#F7523F',
-  Shell: '#89E051',
+  Shell: '#56D364',
   'Jupyter Notebook': '#DA5B0B',
-  Dockerfile: '#384D54',
+  Dockerfile: '#4B636E',
   R: '#198CE7',
   MATLAB: '#E16737',
-  Ruby: '#701516',
+  Ruby: '#A32123',
   SQL: '#E38C00',
   CMake: '#DA3434',
-  Other: '#64748B',
+  Other: '#7D8590',
 };
 
 const THEMES = {
   dark: {
-    bgTop: '#0E1B27',
-    bgBottom: '#0A121A',
-    cardBg: '#0E1924',
-    subCardBg: '#122230',
-    subCardHover: '#16293B',
-    dockBg: 'rgba(10, 18, 26, 0.72)',
-    pillBg: '#102434',
-    pillBorder: '#1E3C54',
-    border: '#1C3144',
-    divider: '#172A3B',
-    gridDot: '#26445E',
-    gridLine: '#1A3044',
-    textPrimary: '#F0F6FC',
-    textSecondary: '#94AEC4',
-    textMuted: '#648199',
-    accent: '#38BDF8',
-    accentSoft: '#0EA5E9',
-    accentGlow: '#38BDF8',
-    live: '#34D399',
-    streak: '#FB7185',
-    star: '#FBBF24',
-    wave1: '#152C3F',
-    wave2: '#1C3B52',
-    barTrack: '#182C3E',
-    badgeText: '#7DD3FC',
+    canvasBg: '#0D1117',
+    surfaceSubtle: '#131922',
+    trackBg: '#1C232D',
+    barMuted: '#3B4554',
+    barRecent: '#8B949E',
+    rule: '#262D37',
+    ruleStrong: '#3B4451',
+    ink: '#F0F3F6',
+    inkSecondary: '#A2ACB9',
+    inkMuted: '#848D97',
+    accent: '#FF6B3D',
+    accentSoft: '#3A211A',
+    active: '#3FB950',
   },
   light: {
-    bgTop: '#F8FBFE',
-    bgBottom: '#EEF5FB',
-    cardBg: '#FFFFFF',
-    subCardBg: '#F4F9FD',
-    subCardHover: '#EAF3FA',
-    dockBg: 'rgba(255, 255, 255, 0.85)',
-    pillBg: '#E8F4FD',
-    pillBorder: '#BFE0F7',
-    border: '#D0E2F0',
-    divider: '#E1EDF6',
-    gridDot: '#BDD6E8',
-    gridLine: '#DCEAF4',
-    textPrimary: '#0F2027',
-    textSecondary: '#3B596E',
-    textMuted: '#68859A',
-    accent: '#0284C7',
-    accentSoft: '#0EA5E9',
-    accentGlow: '#38BDF8',
-    live: '#059669',
-    streak: '#E11D48',
-    star: '#D97706',
-    wave1: '#DCEEFB',
-    wave2: '#CBE4F7',
-    barTrack: '#E2EFF8',
-    badgeText: '#0369A1',
+    canvasBg: '#FFFFFF',
+    surfaceSubtle: '#F6F8FA',
+    trackBg: '#EAEFF4',
+    barMuted: '#CBD3DC',
+    barRecent: '#59636E',
+    rule: '#D8DEE4',
+    ruleStrong: '#9CA6B2',
+    ink: '#111418',
+    inkSecondary: '#424A53',
+    inkMuted: '#59636E',
+    accent: '#C93B0B',
+    accentSoft: '#FCEBE5',
+    active: '#1A7F37',
   },
 };
 
-const FONT_SANS = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
-const FONT_MONO = `'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace`;
+const FONT_SANS = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif`;
+const FONT_MONO = `'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace`;
 
 function esc(str = '') {
   return String(str)
@@ -125,6 +101,35 @@ function truncate(str = '', max = 50) {
   const slice = clean.slice(0, max - 1);
   const lastSpace = slice.lastIndexOf(' ');
   return (lastSpace > max * 0.6 ? slice.slice(0, lastSpace) : slice).trimEnd() + '…';
+}
+
+function wrapLines(str = '', maxChars = 44, maxLines = 2) {
+  const clean = String(str || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const words = clean.split(' ');
+  const lines = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+
+  if (lines.length < maxLines && current) {
+    const usedWords = lines.join(' ').split(' ').filter(Boolean).length;
+    const remaining = words.slice(usedWords).join(' ');
+    lines.push(remaining.length > maxChars ? truncate(remaining, maxChars) : remaining);
+  } else if (lines.length === maxLines && words.length > lines.join(' ').split(' ').length) {
+    lines[maxLines - 1] = truncate(lines[maxLines - 1], maxChars);
+  }
+
+  return lines.slice(0, maxLines);
 }
 
 function formatNumber(n) {
@@ -151,18 +156,18 @@ function formatRelativeTime(isoDate) {
 function formatLocation(loc = '') {
   const clean = String(loc || '').trim();
   if (!clean) return 'Banyuwangi, ID';
-  if (clean.length <= 22) return clean;
+  if (clean.length <= 24) return clean;
   const parts = clean.split(',').map((s) => s.trim()).filter(Boolean);
-  if (parts.length >= 3) {
+  if (parts.length >= 2) {
     const compact = `${parts[0]}, ${parts[parts.length - 1]}`;
     if (compact.length <= 24) return compact;
   }
-  return truncate(clean, 22);
+  return truncate(clean, 24);
 }
 
 function formatLangDisplay(name = '') {
   if (name === 'Jupyter Notebook') return 'Jupyter';
-  return truncate(name, 13);
+  return truncate(name, 14);
 }
 
 function getWibTimestamp(now = new Date()) {
@@ -200,7 +205,6 @@ function computeStreaks(days) {
     }
   }
 
-  // Current streak: allow today to be 0 if user hasn't committed yet today
   let current = 0;
   let idx = sorted.length - 1;
   if (idx >= 0 && sorted[idx].count === 0) {
@@ -343,7 +347,6 @@ async function fetchViaGraphQL(username) {
   const totalStars = repos.reduce((s, r) => s + (r.stargazerCount || 0), 0);
   const totalForks = repos.reduce((s, r) => s + (r.forkCount || 0), 0);
 
-  // Aggregate language bytes across owned non-fork repos
   const langBytes = new Map();
   for (const repo of repos) {
     for (const edge of repo.languages?.edges || []) {
@@ -402,11 +405,11 @@ async function fetchViaREST(username) {
   const totalStars = ownedRepos.reduce((s, r) => s + (r.stargazers_count || 0), 0);
   const totalForks = ownedRepos.reduce((s, r) => s + (r.forks_count || 0), 0);
 
-  // Fetch exact language bytes for top 15 active repos (falls back to primary language counts)
   const langBytes = new Map();
-  const topForLangs = ownedRepos.slice(0, 15);
-  await Promise.all(
-    topForLangs.map(async (repo) => {
+  const topForLangs = TOKEN ? ownedRepos.slice(0, 15) : ownedRepos.slice(0, 8);
+  let rateLimited = false;
+  for (const repo of topForLangs) {
+    if (!rateLimited) {
       try {
         const data = await fetchJson(repo.languages_url);
         for (const [name, size] of Object.entries(data)) {
@@ -414,21 +417,22 @@ async function fetchViaREST(username) {
           prev.size += Number(size) || 0;
           langBytes.set(name, prev);
         }
-      } catch {
-        if (repo.language) {
-          const prev = langBytes.get(repo.language) || {
-            name: repo.language,
-            size: 0,
-            color: LANG_COLORS[repo.language] || LANG_COLORS.Other,
-          };
-          prev.size += 10000;
-          langBytes.set(repo.language, prev);
-        }
+        continue;
+      } catch (err) {
+        if (String(err.message).includes('HTTP 403')) rateLimited = true;
       }
-    })
-  );
+    }
+    if (repo.language) {
+      const prev = langBytes.get(repo.language) || {
+        name: repo.language,
+        size: 0,
+        color: LANG_COLORS[repo.language] || LANG_COLORS.Other,
+      };
+      prev.size += Math.max(1, repo.size || 10) * 1024;
+      langBytes.set(repo.language, prev);
+    }
+  }
 
-  // Best-effort public GitHub contribution calendar for local runs without GITHUB_TOKEN
   let days = [];
   let totalContributions = 0;
   try {
@@ -552,7 +556,6 @@ function pickFeaturedRepos(pinned, allRepos, username) {
   const candidates = allRepos
     .filter((r) => r && r.name && !seen.has(r.name) && r.name.toLowerCase() !== username.toLowerCase() && !r.isArchived)
     .sort((a, b) => {
-      // Score blends stars, having a description, and recency
       const score = (repo) => {
         const starScore = (repo.stargazerCount || 0) * 15 + (repo.forkCount || 0) * 8;
         const descScore = repo.description ? 12 : 0;
@@ -576,480 +579,335 @@ function pickFeaturedRepos(pinned, allRepos, username) {
 
 function renderHeroSvg(data, mode, ts) {
   const t = THEMES[mode];
-  const uid = `hero-${mode}`;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="236" viewBox="0 0 900 236" fill="none" role="img" aria-label="Agung Kurniawan — Backend Engineer and AI Systems">
-  <title>Agung Kurniawan — Deep Ocean Engineering Profile</title>
-  <defs>
-    <linearGradient id="${uid}-bg" x1="0" y1="0" x2="900" y2="236" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="${t.bgTop}"/>
-      <stop offset="100%" stop-color="${t.bgBottom}"/>
-    </linearGradient>
-    <radialGradient id="${uid}-glow" cx="0.82" cy="0.18" r="0.55">
-      <stop offset="0%" stop-color="${t.accentGlow}" stop-opacity="${mode === 'dark' ? '0.18' : '0.14'}"/>
-      <stop offset="100%" stop-color="${t.accentGlow}" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="${uid}-topline" x1="0" y1="0" x2="900" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="${t.accent}" stop-opacity="0.1"/>
-      <stop offset="35%" stop-color="${t.accent}" stop-opacity="0.9"/>
-      <stop offset="70%" stop-color="${t.live}" stop-opacity="0.7"/>
-      <stop offset="100%" stop-color="${t.accent}" stop-opacity="0.1"/>
-    </linearGradient>
-    <pattern id="${uid}-dots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="${t.gridDot}" opacity="${mode === 'dark' ? '0.32' : '0.42'}"/>
-    </pattern>
-    <clipPath id="${uid}-clip">
-      <rect x="1" y="1" width="898" height="234" rx="15"/>
-    </clipPath>
-    <style>
-      .sans { font-family: ${FONT_SANS}; }
-      .mono { font-family: ${FONT_MONO}; }
-      @keyframes pulseDot {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.45; }
-      }
-      @keyframes pulseRing {
-        0% { r: 4; opacity: 0.7; }
-        100% { r: 10; opacity: 0; }
-      }
-      .live-dot { animation: pulseDot 2.4s ease-in-out infinite; }
-      .live-ring { animation: pulseRing 2.4s ease-out infinite; }
-    </style>
-  </defs>
-
-  <g clip-path="url(#${uid}-clip)">
-    <!-- Base Surface -->
-    <rect x="0" y="0" width="900" height="236" fill="url(#${uid}-bg)"/>
-    <rect x="0" y="0" width="900" height="236" fill="url(#${uid}-dots)"/>
-    <rect x="0" y="0" width="900" height="236" fill="url(#${uid}-glow)"/>
-
-    <!-- Layered Deep Ocean Contour Waves -->
-    <path d="M0 176 C160 144, 300 206, 480 174 C640 146, 760 192, 900 164 L900 236 L0 236 Z" fill="${t.wave1}" opacity="${mode === 'dark' ? '0.45' : '0.55'}"/>
-    <path d="M0 198 C190 174, 340 222, 540 194 C710 170, 810 206, 900 188 L900 236 L0 236 Z" fill="${t.wave2}" opacity="${mode === 'dark' ? '0.52' : '0.62'}"/>
-    <path d="M0 176 C160 144, 300 206, 480 174 C640 146, 760 192, 900 164" stroke="${t.accent}" stroke-width="1" stroke-opacity="${mode === 'dark' ? '0.28' : '0.32'}" fill="none"/>
-
-    <!-- Top Accent Highlight -->
-    <rect x="0" y="0" width="900" height="2.5" fill="url(#${uid}-topline)"/>
-
-    <!-- Top Row: Domain Tag + Live Telemetry Pill -->
-    <text x="38" y="42" class="mono" font-size="11" font-weight="600" letter-spacing="1.8" fill="${t.accent}">BACKEND ARCHITECTURE  ·  AI &amp; ML  ·  IOT SYSTEMS</text>
-
-    <g transform="translate(636, 22)">
-      <rect x="0" y="0" width="226" height="28" rx="14" fill="${t.pillBg}" stroke="${t.pillBorder}" stroke-width="1"/>
-      <circle cx="18" cy="14" r="4" fill="${t.live}" class="live-ring"/>
-      <circle cx="18" cy="14" r="3.8" fill="${t.live}" class="live-dot"/>
-      <text x="30" y="18" class="mono" font-size="10.5" font-weight="600" fill="${t.textPrimary}">LIVE TELEMETRY · @${esc(data.login)}</text>
-    </g>
-
-    <!-- Primary Identity -->
-    <text x="38" y="95" class="sans" font-size="38" font-weight="800" letter-spacing="-0.8" fill="${t.textPrimary}">Agung Kurniawan</text>
-    <rect x="38" y="106" width="56" height="3" rx="1.5" fill="${t.accent}"/>
-
-    <text x="38" y="132" class="sans" font-size="15" font-weight="600" fill="${t.textSecondary}">Backend Engineer  ·  AI Learner  ·  Mechanical Engineering Enthusiast</text>
-    <text x="38" y="155" class="sans" font-size="13" font-weight="400" fill="${t.textMuted}">Bridging scalable backend architectures, computer vision, mobile apps, and IoT into unified ecosystems.</text>
-
-    <!-- Bottom Live Telemetry Dock -->
-    <g transform="translate(38, 178)">
-      <rect x="0" y="0" width="824" height="36" rx="9" fill="${t.dockBg}" stroke="${t.border}" stroke-width="1"/>
-
-      <!-- Item 1: Location -->
-      <g transform="translate(16, 11)">
-        <path d="M7 1.5C4.51 1.5 2.5 3.51 2.5 6c0 3.38 4.5 7.5 4.5 7.5s4.5-4.12 4.5-7.5c0-2.49-2.01-4.5-4.5-4.5zm0 6.1a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2z" fill="${t.accent}"/>
-        <text x="20" y="11" class="sans" font-size="12" font-weight="500" fill="${t.textSecondary}">${esc(formatLocation(data.location))}</text>
-      </g>
-
-      <line x1="198" y1="8" x2="198" y2="28" stroke="${t.divider}" stroke-width="1"/>
-
-      <!-- Item 2: Repos -->
-      <g transform="translate(214, 11)">
-        <path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h7A1.5 1.5 0 0 1 12 2.5v10a.5.5 0 0 1-.8.4L7 9.75 2.8 12.9a.5.5 0 0 1-.8-.4v-10z" fill="${t.accent}"/>
-        <text x="20" y="11" class="mono" font-size="12" font-weight="700" fill="${t.textPrimary}">${esc(formatNumber(data.publicRepos))}</text>
-        <text x="${24 + String(formatNumber(data.publicRepos)).length * 7.5}" y="11" class="sans" font-size="12" fill="${t.textMuted}">Repos</text>
-      </g>
-
-      <line x1="334" y1="8" x2="334" y2="28" stroke="${t.divider}" stroke-width="1"/>
-
-      <!-- Item 3: Stars -->
-      <g transform="translate(350, 11)">
-        <path d="M7 1l1.85 3.75 4.15.6-3 2.92.71 4.13L7 10.45 3.29 12.4 4 8.27 1 5.35l4.15-.6L7 1z" fill="${t.star}"/>
-        <text x="20" y="11" class="mono" font-size="12" font-weight="700" fill="${t.textPrimary}">${esc(formatNumber(data.totalStars))}</text>
-        <text x="${24 + String(formatNumber(data.totalStars)).length * 7.5}" y="11" class="sans" font-size="12" fill="${t.textMuted}">Stars</text>
-      </g>
-
-      <line x1="464" y1="8" x2="464" y2="28" stroke="${t.divider}" stroke-width="1"/>
-
-      <!-- Item 4: Yearly Contributions -->
-      <g transform="translate(480, 11)">
-        <path d="M1 8h2.5l1.8-5 2.7 8 1.8-4.5H13" stroke="${t.live}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        <text x="20" y="11" class="mono" font-size="12" font-weight="700" fill="${t.textPrimary}">${esc(formatNumber(data.totalContributions))}</text>
-        <text x="${24 + String(formatNumber(data.totalContributions)).length * 7.5}" y="11" class="sans" font-size="12" fill="${t.textMuted}">Contributions (1Y)</text>
-      </g>
-
-      <!-- Right: Sync Timestamp -->
-      <text x="808" y="22" text-anchor="end" class="mono" font-size="10.5" fill="${t.textMuted}">SYNC · ${esc(ts.short)}</text>
-    </g>
-  </g>
-
-  <!-- Crisp Outer Border -->
-  <rect x="0.75" y="0.75" width="898.5" height="234.5" rx="15.25" stroke="${t.border}" stroke-width="1.5"/>
-</svg>`;
-}
-
-function buildSmoothAreaPath(series, x0, y0, width, height) {
-  const n = series.length;
-  if (n < 2) {
-    return { linePath: '', areaPath: '', points: [], maxVal: 1, peakIndex: 0 };
-  }
-
-  const maxVal = Math.max(4, ...series.map((s) => s.total));
-  // Round ceiling nicely for grid labels
-  const niceMax = Math.ceil(maxVal / 4) * 4;
-  const stepX = width / (n - 1);
-
-  let peakIndex = 0;
-  const points = series.map((s, i) => {
-    if (s.total >= series[peakIndex].total) peakIndex = i;
-    const x = x0 + i * stepX;
-    const ratio = s.total / niceMax;
-    const y = y0 + height - ratio * height;
-    return { x, y, total: s.total, label: s.label };
-  });
-
-  // Catmull-Rom / smooth cubic Bezier segments clamped vertically inside chart bounds
-  let linePath = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[Math.max(0, i - 1)];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[Math.min(points.length - 1, i + 2)];
-
-    const clampY = (val) => Math.max(y0, Math.min(y0 + height, val));
-    const cp1x = p1.x + (p2.x - p0.x) / 6;
-    const cp1y = clampY(p1.y + (p2.y - p0.y) / 6);
-    const cp2x = p2.x - (p3.x - p1.x) / 6;
-    const cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
-
-    linePath += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-  }
-
-  const baseY = (y0 + height).toFixed(1);
-  const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${baseY} L ${points[0].x.toFixed(1)} ${baseY} Z`;
-
-  return { linePath, areaPath, points, maxVal: niceMax, peakIndex };
-}
-
-function renderStatsDashboardSvg(data, mode, ts) {
-  const t = THEMES[mode];
-  const uid = `stats-${mode}`;
-
-  // Build weekly activity graph geometry
-  const chartX = 64;
-  const chartY = 200;
-  const chartW = 428;
-  const chartH = 82;
-  const chart = buildSmoothAreaPath(data.weeklySeries, chartX, chartY, chartW, chartH);
-  const peakPoint = chart.points[chart.peakIndex] || { x: chartX, y: chartY + chartH, total: 0 };
-  const lastPoint = chart.points[chart.points.length - 1] || peakPoint;
-
-  // X-axis sparse month labels (only when month changes, spaced nicely)
-  const xLabels = [];
-  let prevLabel = '';
-  let lastLabelX = -100;
-  for (const pt of chart.points) {
-    if (pt.label && pt.label !== prevLabel && pt.x - lastLabelX >= 48) {
-      xLabels.push({ x: pt.x, text: pt.label });
-      prevLabel = pt.label;
-      lastLabelX = pt.x;
-    }
-  }
-
-  // Build language stacked bar segments
-  const barW = 310;
-  let cursorX = 0;
-  const langBars = data.languages.items.map((item, idx) => {
-    const isLast = idx === data.languages.items.length - 1;
-    const segW = isLast ? Math.max(0, barW - cursorX) : Math.max(4, (item.pct / 100) * barW);
-    const x = cursorX;
-    cursorX += segW;
-    return { ...item, x, w: segW };
-  });
-
-  // KPI definitions
-  const kpis = [
-    {
-      label: 'CONTRIBUTIONS (1Y)',
-      value: formatNumber(data.totalContributions),
-      sub: `${formatNumber(data.last30Days)} in last 30 days`,
-      color: t.accent,
-      icon: `<path d="M1 8h2.6l1.7-5 2.7 8 1.8-4.5H13" stroke="${t.accent}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
-    },
-    {
-      label: 'CURRENT STREAK',
-      value: `${data.currentStreak}d`,
-      sub: `Best streak: ${data.longestStreak} days`,
-      color: t.streak,
-      icon: `<path d="M7.5 1.2c.4 2.1-1.3 3.2-1.3 5 0 1 .7 1.7 1.6 1.7 1.1 0 1.8-1 1.6-2.3 1.7 1.2 2.6 2.8 2.6 4.7a5 5 0 1 1-10 0c0-2.6 1.7-4.8 3.6-6.2.1 1 .5 1.5 1 1.5-.3-1.4-.1-3 .9-4.4z" fill="${t.streak}"/>`,
-    },
-    {
-      label: 'STARS & COMMUNITY',
-      value: formatNumber(data.totalStars),
-      sub: `${formatNumber(data.totalForks)} forks · ${formatNumber(data.followers)} followers`,
-      color: t.star,
-      icon: `<path d="M7 1l1.85 3.75 4.15.6-3 2.92.71 4.13L7 10.45 3.29 12.4 4 8.27 1 5.35l4.15-.6L7 1z" fill="${t.star}"/>`,
-    },
-    {
-      label: 'PUBLIC REPOSITORIES',
-      value: formatNumber(data.publicRepos),
-      sub: `${data.activeDays} active days · Since ${data.createdYear}`,
-      color: t.live,
-      icon: `<path d="M2.5 2A1.5 1.5 0 0 1 4 .5h6A1.5 1.5 0 0 1 11.5 2v10.5a.5.5 0 0 1-.8.4L7 10.1 3.3 12.9a.5.5 0 0 1-.8-.4V2z" fill="${t.live}"/>`,
-    },
+  const specRows = [
+    { key: 'BASE', value: formatLocation(data.location) },
+    { key: 'DEGREE', value: 'B.Sc. Informatics Eng.' },
+    { key: 'PORTFOLIO', value: 'gungzzleefy.com' },
+    { key: 'THESIS', value: 'SIBI Sign Language CV', mark: true },
   ];
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="338" viewBox="0 0 900 338" fill="none" role="img" aria-label="Real-time GitHub Telemetry Dashboard for ${esc(data.login)}">
-  <title>GitHub Real-Time Telemetry — @${esc(data.login)}</title>
+  const ledgerItems = [
+    { val: formatNumber(data.publicRepos), label: 'Public Repos' },
+    { val: formatNumber(data.totalContributions), label: 'Contributions (1Y)' },
+    { val: formatNumber(data.totalStars), label: 'Stars' },
+    { val: formatNumber(data.activeDays), label: 'Active Days' },
+  ];
+
+  let ledgerCursorX = 32;
+  const ledgerSvg = ledgerItems
+    .map((item, idx) => {
+      const valStr = String(item.val);
+      const valW = valStr.length * 7.6;
+      const lblW = item.label.length * 6.5;
+      const itemX = ledgerCursorX;
+      const sepX = itemX + valW + 6 + lblW + 18;
+      ledgerCursorX = sepX + 18;
+      return `
+  <g transform="translate(${itemX}, 168)">
+    <text x="0" y="0" class="mono" font-size="12" font-weight="700" fill="${t.ink}">${esc(valStr)}<tspan class="sans" font-size="11.5" font-weight="400" fill="${t.inkMuted}" dx="6">${esc(item.label)}</tspan></text>
+  </g>${
+    idx < ledgerItems.length - 1
+      ? `<line x1="${sepX.toFixed(1)}" y1="154" x2="${sepX.toFixed(1)}" y2="174" stroke="${t.rule}" stroke-width="1"/>`
+      : ''
+  }`;
+    })
+    .join('');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="190" viewBox="0 0 900 190" fill="none" role="img" aria-label="Agung Kurniawan — Backend Engineer and AI Systems">
+  <title>Agung Kurniawan — Engineering Specification</title>
   <defs>
-    <linearGradient id="${uid}-bg" x1="0" y1="0" x2="900" y2="338" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="${t.bgTop}"/>
-      <stop offset="100%" stop-color="${t.bgBottom}"/>
-    </linearGradient>
-    <linearGradient id="${uid}-area" x1="0" y1="${chartY}" x2="0" y2="${chartY + chartH}" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="${t.accent}" stop-opacity="${mode === 'dark' ? '0.34' : '0.26'}"/>
-      <stop offset="100%" stop-color="${t.accent}" stop-opacity="0.01"/>
-    </linearGradient>
-    <clipPath id="${uid}-langbar">
-      <rect x="0" y="0" width="${barW}" height="10" rx="5"/>
-    </clipPath>
     <style>
       .sans { font-family: ${FONT_SANS}; }
-      .mono { font-family: ${FONT_MONO}; }
-      @keyframes livePulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.4; }
-      }
-      .pulse { animation: livePulse 2.4s ease-in-out infinite; }
+      .mono { font-family: ${FONT_MONO}; font-variant-numeric: tabular-nums; }
     </style>
   </defs>
 
-  <!-- Outer Card -->
-  <rect x="0.75" y="0.75" width="898.5" height="336.5" rx="15.25" fill="url(#${uid}-bg)" stroke="${t.border}" stroke-width="1.5"/>
+  <rect x="0.5" y="0.5" width="899" height="189" rx="3" fill="${t.canvasBg}" stroke="${t.rule}" stroke-width="1"/>
 
-  <!-- Header Bar -->
-  <g transform="translate(28, 22)">
-    <rect x="0" y="1" width="10" height="10" rx="2.5" fill="${t.accent}"/>
-    <text x="18" y="10" class="mono" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="${t.textPrimary}">GITHUB TELEMETRY DASHBOARD</text>
-  </g>
-  <g transform="translate(872, 32)">
-    <circle cx="${-(('SYNCED · ' + ts.full).length * 6.5 + 12).toFixed(0)}" cy="-4" r="3.5" fill="${t.live}" class="pulse"/>
-    <text x="0" y="0" text-anchor="end" class="mono" font-size="10.5" fill="${t.textMuted}">SYNCED · ${esc(ts.full)}</text>
-  </g>
-  <line x1="28" y1="46" x2="872" y2="46" stroke="${t.divider}" stroke-width="1"/>
+  <!-- Primary Identity Column -->
+  <text x="32" y="56" class="sans" font-size="35" font-weight="800" letter-spacing="-0.9" fill="${t.ink}">Agung Kurniawan<tspan class="mono" font-size="13.5" font-weight="500" letter-spacing="0" fill="${t.inkMuted}" dx="14">@${esc(data.login)}</tspan></text>
+  <text x="32" y="84" class="sans" font-size="14" font-weight="600" fill="${t.inkSecondary}">Backend Engineer <tspan fill="${t.accent}">·</tspan> Computer Vision <tspan fill="${t.accent}">·</tspan> IoT &amp; Mobile</text>
+  <text x="32" y="109" class="sans" font-size="12.5" fill="${t.inkMuted}">Architecting coupled software and hardware systems — from coffee greenhouse</text>
+  <text x="32" y="127" class="sans" font-size="12.5" fill="${t.inkMuted}">telemetry &amp; CNN diagnostics to real-time sign language recognition.</text>
 
-  <!-- Row 1: 4 KPI Tiles -->
-  ${kpis
-    .map((kpi, idx) => {
-      const tileW = 200.5;
-      const gap = 14;
-      const x = 28 + idx * (tileW + gap);
+  <!-- Vertical Hairline -->
+  <line x1="588" y1="22" x2="588" y2="128" stroke="${t.rule}" stroke-width="1"/>
+
+  <!-- Right Spec Ledger -->
+  ${specRows
+    .map((row, idx) => {
+      const y = 40 + idx * 24;
       return `
-  <g transform="translate(${x.toFixed(1)}, 60)">
-    <rect x="0" y="0" width="${tileW}" height="78" rx="11" fill="${t.subCardBg}" stroke="${t.border}" stroke-width="1"/>
-    <g transform="translate(14, 13)">${kpi.icon}</g>
-    <text x="34" y="24" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="${t.textMuted}">${esc(kpi.label)}</text>
-    <text x="14" y="52" class="mono" font-size="23" font-weight="700" fill="${t.textPrimary}">${esc(kpi.value)}</text>
-    <text x="14" y="68" class="sans" font-size="11" fill="${t.textSecondary}">${esc(kpi.sub)}</text>
+  <g transform="translate(614, ${y})">
+    <text x="0" y="0" class="mono" font-size="10" font-weight="600" letter-spacing="0.8" fill="${t.inkMuted}">${esc(row.key)}</text>
+    ${row.mark ? `<rect x="246" y="-8" width="6" height="6" rx="1" fill="${t.accent}"/>` : ''}
+    <text x="${row.mark ? '240' : '254'}" y="0" text-anchor="end" class="sans" font-size="12" font-weight="${row.mark ? '600' : '500'}" fill="${t.ink}">${esc(row.value)}</text>
   </g>`;
     })
     .join('')}
 
-  <!-- Row 2 Left: Contribution Velocity Chart (16 Weeks) -->
-  <g>
-    <rect x="28" y="152" width="484" height="162" rx="11" fill="${t.subCardBg}" stroke="${t.border}" stroke-width="1"/>
-    <text x="44" y="176" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="${t.textPrimary}">CONTRIBUTION VELOCITY (16 WEEKS)</text>
-    <text x="496" y="176" text-anchor="end" class="mono" font-size="10.5" fill="${t.accent}">Peak: ${esc(formatNumber(peakPoint.total))}/wk</text>
+  <!-- Bottom Telemetry Strip -->
+  <line x1="32" y1="145" x2="868" y2="145" stroke="${t.rule}" stroke-width="1"/>
+  ${ledgerSvg}
+  <rect x="862" y="160" width="6" height="6" rx="1" fill="${t.active}"/>
+  <text x="854" y="168" text-anchor="end" class="mono" font-size="10.5" fill="${t.inkMuted}">SYNC ${esc(ts.short)}</text>
+</svg>`;
+}
 
-    <!-- Horizontal Gridlines & Y Labels -->
-    ${[0, 0.5, 1]
-      .map((ratio) => {
-        const y = chartY + chartH - ratio * chartH;
-        const val = Math.round(chart.maxVal * ratio);
+function renderStatsDashboardSvg(data, mode, ts) {
+  const t = THEMES[mode];
+
+  // Weekly Bar Histogram Geometry
+  const series = data.weeklySeries.slice(-16);
+  const rawMax = Math.max(4, ...series.map((s) => s.total));
+  const niceMax = Math.ceil(rawMax / 4) * 4;
+  let peakIndex = 0;
+  for (let i = 0; i < series.length; i++) {
+    if (series[i].total >= series[peakIndex].total) peakIndex = i;
+  }
+
+  const plotX = 62;
+  const plotY = 166;
+  const plotW = 454;
+  const plotH = 92;
+  const slotW = plotW / series.length;
+  const barW = 19;
+
+  // Month tick deduplication
+  const xLabels = [];
+  let prevLabel = '';
+  let lastLabelX = -100;
+  series.forEach((s, i) => {
+    const cx = plotX + i * slotW + slotW / 2;
+    if (s.label && s.label !== prevLabel && cx - lastLabelX >= 48) {
+      xLabels.push({ x: cx, text: s.label });
+      prevLabel = s.label;
+      lastLabelX = cx;
+    }
+  });
+
+  const barsSvg = series
+    .map((s, i) => {
+      const bx = plotX + i * slotW + (slotW - barW) / 2;
+      const ratio = s.total / niceMax;
+      const h = s.total > 0 ? Math.max(4, ratio * plotH) : 2;
+      const by = plotY + plotH - h;
+      const isPeak = i === peakIndex && s.total > 0;
+      const isLast = i === series.length - 1 && s.total > 0;
+      const fill = s.total === 0 ? t.rule : isPeak ? t.accent : isLast ? t.barRecent : t.barMuted;
+      return `
+    <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" rx="1" fill="${fill}"/>${
+        isPeak
+          ? `<text x="${(bx + barW / 2).toFixed(1)}" y="${(by - 6).toFixed(1)}" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="${t.accent}">${s.total}</text>`
+          : ''
+      }`;
+    })
+    .join('');
+
+  // Top Summary Columns (Asymmetric 3-column readout, no cards)
+  const summaryCols = [
+    {
+      x: 32,
+      val: formatNumber(data.totalContributions),
+      unit: 'contributions (1y)',
+      sub: `${formatNumber(data.last30Days)} in last 30d · ${data.activeDays} active days`,
+      accent: true,
+    },
+    {
+      x: 364,
+      val: `${data.currentStreak}d`,
+      unit: 'current streak',
+      sub: `Longest run: ${data.longestStreak} days`,
+      accent: false,
+    },
+    {
+      x: 616,
+      val: formatNumber(data.publicRepos),
+      unit: 'public repos',
+      sub: `${formatNumber(data.totalStars)} star${data.totalStars === 1 ? '' : 's'} · ${formatNumber(data.totalForks)} fork${data.totalForks === 1 ? '' : 's'} · ${formatNumber(data.followers)} follower${data.followers === 1 ? '' : 's'}`,
+      accent: false,
+    },
+  ];
+
+  // Ranked Language Table
+  const langs = data.languages.items.slice(0, 6);
+  const langTrackW = 128;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="304" viewBox="0 0 900 304" fill="none" role="img" aria-label="GitHub Activity and Language Breakdown for ${esc(data.login)}">
+  <title>GitHub Activity &amp; Languages — @${esc(data.login)}</title>
+  <defs>
+    <style>
+      .sans { font-family: ${FONT_SANS}; }
+      .mono { font-family: ${FONT_MONO}; font-variant-numeric: tabular-nums; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="899" height="303" rx="3" fill="${t.canvasBg}" stroke="${t.rule}" stroke-width="1"/>
+
+  <!-- Section Header -->
+  <text x="32" y="28" class="sans" font-size="13.5" font-weight="700" fill="${t.ink}">Activity &amp; Language Breakdown</text>
+  <text x="868" y="28" text-anchor="end" class="mono" font-size="10.5" fill="${t.inkMuted}">SNAPSHOT · ${esc(ts.full)}</text>
+  <line x1="32" y1="42" x2="868" y2="42" stroke="${t.rule}" stroke-width="1"/>
+
+  <!-- Top Summary Strip -->
+  ${summaryCols
+    .map((col, idx) => {
+      const valStr = String(col.val);
+      const divider =
+        idx > 0
+          ? `<line x1="${col.x - 24}" y1="54" x2="${col.x - 24}" y2="98" stroke="${t.rule}" stroke-width="1"/>`
+          : '';
+      return `${divider}
+  <g transform="translate(${col.x}, 76)">
+    <text x="0" y="0" class="mono" font-size="24" font-weight="700" fill="${col.accent ? t.accent : t.ink}">${esc(valStr)}<tspan class="sans" font-size="12" font-weight="500" fill="${t.inkSecondary}" dx="8" dy="-2">${esc(col.unit)}</tspan></text>
+    <text x="0" y="19" class="sans" font-size="11.5" fill="${t.inkMuted}">${esc(col.sub)}</text>
+  </g>`;
+    })
+    .join('')}
+
+  <line x1="32" y1="112" x2="868" y2="112" stroke="${t.rule}" stroke-width="1"/>
+
+  <!-- Left: 16-Week Bar Histogram -->
+  <text x="32" y="138" class="sans" font-size="12.5" font-weight="600" fill="${t.ink}">Weekly Output <tspan font-weight="400" fill="${t.inkMuted}">(16 weeks)</tspan></text>
+  <text x="516" y="138" text-anchor="end" class="mono" font-size="10.5" fill="${t.inkMuted}">PEAK ${esc(formatNumber(series[peakIndex]?.total || 0))}/WK</text>
+
+  ${[0, 0.5, 1]
+    .map((ratio) => {
+      const y = plotY + plotH - ratio * plotH;
+      const val = Math.round(niceMax * ratio);
+      const isBase = ratio === 0;
+      return `
+  <line x1="${plotX}" y1="${y.toFixed(1)}" x2="${plotX + plotW}" y2="${y.toFixed(1)}" stroke="${isBase ? t.ruleStrong : t.rule}" stroke-width="1"/>
+  <text x="${plotX - 10}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" class="mono" font-size="9.5" fill="${t.inkMuted}">${val}</text>`;
+    })
+    .join('')}
+
+  ${barsSvg}
+
+  ${xLabels
+    .map(
+      (lbl) =>
+        `<text x="${lbl.x.toFixed(1)}" y="${plotY + plotH + 18}" text-anchor="middle" class="mono" font-size="9.5" fill="${t.inkMuted}">${esc(lbl.text)}</text>`
+    )
+    .join('')}
+
+  <!-- Vertical Split -->
+  <line x1="544" y1="124" x2="544" y2="282" stroke="${t.rule}" stroke-width="1"/>
+
+  <!-- Right: Ranked Language Table -->
+  <text x="570" y="138" class="sans" font-size="12.5" font-weight="600" fill="${t.ink}">Codebase Share</text>
+  <text x="868" y="138" text-anchor="end" class="mono" font-size="10.5" fill="${t.inkMuted}">${data.languages.totalCount} DETECTED</text>
+
+  <g transform="translate(570, 162)">
+    ${langs
+      .map((item, idx) => {
+        const y = idx * 21;
+        const fillW = Math.max(3, (item.pct / 100) * langTrackW);
         return `
-    <line x1="${chartX}" y1="${y.toFixed(1)}" x2="${chartX + chartW}" y2="${y.toFixed(1)}" stroke="${t.gridLine}" stroke-width="1" stroke-dasharray="${ratio === 0 ? 'none' : '3 3'}"/>
-    <text x="${chartX - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" class="mono" font-size="9.5" fill="${t.textMuted}">${val}</text>`;
+    <g transform="translate(0, ${y})">
+      <rect x="0" y="-7.5" width="7" height="7" rx="1" fill="${esc(item.color)}"/>
+      <text x="14" y="-1" class="sans" font-size="11.5" font-weight="600" fill="${t.ink}">${esc(formatLangDisplay(item.name))}</text>
+      <rect x="116" y="-6.5" width="${langTrackW}" height="5" rx="1" fill="${t.trackBg}"/>
+      <rect x="116" y="-6.5" width="${fillW.toFixed(1)}" height="5" rx="1" fill="${esc(item.color)}"/>
+      <text x="298" y="-1" text-anchor="end" class="mono" font-size="11" fill="${t.inkSecondary}">${item.pct.toFixed(1)}%</text>
+    </g>`;
       })
       .join('')}
-
-    <!-- Smooth Area & Line -->
-    <path d="${chart.areaPath}" fill="url(#${uid}-area)"/>
-    <path d="${chart.linePath}" stroke="${t.accent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-
-    <!-- Peak Highlight & Latest Point -->
-    <circle cx="${peakPoint.x.toFixed(1)}" cy="${peakPoint.y.toFixed(1)}" r="4.5" fill="${t.subCardBg}" stroke="${t.accent}" stroke-width="2"/>
-    <circle cx="${lastPoint.x.toFixed(1)}" cy="${lastPoint.y.toFixed(1)}" r="3.5" fill="${t.live}"/>
-
-    <!-- X Axis Month Labels -->
-    ${xLabels
-      .map(
-        (lbl) =>
-          `<text x="${lbl.x.toFixed(1)}" y="${chartY + chartH + 18}" text-anchor="middle" class="mono" font-size="9.5" fill="${t.textMuted}">${esc(lbl.text)}</text>`
-      )
-      .join('')}
-  </g>
-
-  <!-- Row 2 Right: Language Telemetry -->
-  <g transform="translate(526, 152)">
-    <rect x="0" y="0" width="346" height="162" rx="11" fill="${t.subCardBg}" stroke="${t.border}" stroke-width="1"/>
-    <text x="18" y="24" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="${t.textPrimary}">LANGUAGE TELEMETRY</text>
-    <text x="328" y="24" text-anchor="end" class="mono" font-size="10.5" fill="${t.textMuted}">${data.languages.totalCount} detected</text>
-
-    <!-- Stacked Segmented Bar -->
-    <g transform="translate(18, 40)">
-      <rect x="0" y="0" width="${barW}" height="10" rx="5" fill="${t.barTrack}"/>
-      <g clip-path="url(#${uid}-langbar)">
-        ${langBars
-          .map(
-            (seg) =>
-              `<rect x="${seg.x.toFixed(2)}" y="0" width="${(seg.w + 0.6).toFixed(2)}" height="10" fill="${esc(seg.color)}"/>`
-          )
-          .join('')}
-      </g>
-    </g>
-
-    <!-- 2-Column Legend -->
-    <g transform="translate(18, 72)">
-      ${data.languages.items
-        .slice(0, 6)
-        .map((item, idx) => {
-          const col = idx % 2;
-          const row = Math.floor(idx / 2);
-          const lx = col * 162;
-          const ly = row * 28;
-          return `
-      <g transform="translate(${lx}, ${ly})">
-        <circle cx="5" cy="5" r="4.5" fill="${esc(item.color)}"/>
-        <text x="16" y="9" class="sans" font-size="12" font-weight="600" fill="${t.textPrimary}">${esc(formatLangDisplay(item.name))}</text>
-        <text x="148" y="9" text-anchor="end" class="mono" font-size="11" fill="${t.textSecondary}">${item.pct.toFixed(1)}%</text>
-      </g>`;
-        })
-        .join('')}
-    </g>
   </g>
 </svg>`;
 }
 
 function renderReposSpotlightSvg(data, mode) {
   const t = THEMES[mode];
-  const uid = `repos-${mode}`;
   const repos = data.featuredRepos.slice(0, 4);
 
-  const cards = repos
+  const rowH = 62;
+  const startY = 70;
+  const totalH = startY + repos.length * rowH + 4;
+
+  const xCols = {
+    repo: 16,
+    desc: 332,
+    lang: 688,
+    status: 836,
+  };
+
+  const rowsSvg = repos
     .map((repo, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const cardW = 415;
-      const cardH = 96;
-      const x = 28 + col * (cardW + 14);
-      const y = 60 + row * (cardH + 12);
+      const y = startY + idx * rowH;
       const langName = repo.primaryLanguage?.name || 'Repository';
+      const langDisplay = formatLangDisplay(langName);
       const langColor = repo.primaryLanguage?.color || LANG_COLORS[langName] || LANG_COLORS.Other;
-      const badgeText = repo.isPinned ? 'PINNED' : formatRelativeTime(repo.pushedAt);
-      const desc = repo.description
-        ? truncate(repo.description, 60)
-        : `Active ${langName} engineering repository on GitHub.`;
+      const statusText = repo.isPinned ? 'PINNED' : formatRelativeTime(repo.pushedAt);
+      const isFresh = repo.isPinned || statusText === 'Today' || /^\d+d ago$/.test(statusText);
+      const rawDesc = repo.description || `Active ${langName} engineering repository on GitHub.`;
+      const descLines = wrapLines(rawDesc, 52, 2);
+      const metricsStr = `${formatNumber(repo.stargazerCount)} star${repo.stargazerCount === 1 ? '' : 's'} · ${formatNumber(repo.forkCount)} fork${repo.forkCount === 1 ? '' : 's'}`;
 
       return `
-  <g transform="translate(${x}, ${y})">
-    <rect x="0" y="0" width="${cardW}" height="${cardH}" rx="11" fill="${t.subCardBg}" stroke="${t.border}" stroke-width="1"/>
-    <!-- Repo Icon + Name -->
-    <g transform="translate(16, 15)">
-      <path d="M2 2.5A1.5 1.5 0 0 1 3.5 1h7A1.5 1.5 0 0 1 12 2.5v10a.5.5 0 0 1-.8.4L7 9.75 2.8 12.9a.5.5 0 0 1-.8-.4v-10z" fill="${t.accent}"/>
-      <text x="19" y="11" class="sans" font-size="13.5" font-weight="700" fill="${t.textPrimary}">${esc(truncate(repo.name, 30))}</text>
-    </g>
+  <g transform="translate(32, ${y})">
+    <rect x="0" y="13" width="8" height="8" rx="1" fill="${esc(langColor)}"/>
+    <text x="${xCols.repo}" y="21" class="sans" font-size="12.5" font-weight="700" fill="${t.ink}">${esc(truncate(repo.name, 45))}</text>
+    <text x="${xCols.repo}" y="39" class="mono" font-size="10.5" fill="${t.inkMuted}">${esc(metricsStr)}</text>
 
-    <!-- Status / Recency Pill -->
-    <g transform="translate(${cardW - 86}, 13)">
-      <rect x="0" y="0" width="70" height="20" rx="10" fill="${t.pillBg}" stroke="${t.pillBorder}" stroke-width="1"/>
-      <text x="35" y="13.5" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="${t.badgeText}">${esc(badgeText)}</text>
-    </g>
+    ${descLines
+      .map(
+        (line, li) =>
+          `<text x="${xCols.desc}" y="${descLines.length === 1 ? 30 : 22 + li * 16}" class="sans" font-size="11.5" fill="${t.inkSecondary}">${esc(line)}</text>`
+      )
+      .join('')}
 
-    <!-- Description -->
-    <text x="16" y="51" class="sans" font-size="12" fill="${t.textSecondary}">${esc(desc)}</text>
-
-    <!-- Meta Footer -->
-    <g transform="translate(16, 73)">
-      <circle cx="5" cy="4" r="4.5" fill="${esc(langColor)}"/>
-      <text x="16" y="8" class="sans" font-size="11.5" font-weight="500" fill="${t.textPrimary}">${esc(truncate(langName, 16))}</text>
-
-      <!-- Stars -->
-      <g transform="translate(150, -3)">
-        <path d="M6 1l1.55 3.14 3.45.5-2.5 2.44.59 3.44L6 8.88 2.91 10.52l.59-3.44L1 4.64l3.45-.5L6 1z" fill="${t.star}"/>
-        <text x="16" y="10.5" class="mono" font-size="11" fill="${t.textSecondary}">${esc(formatNumber(repo.stargazerCount))}</text>
-      </g>
-
-      <!-- Forks -->
-      <g transform="translate(214, -3)">
-        <path d="M3.5 2.5a1.5 1.5 0 1 1 2 1.41V5.5c0 .55.45 1 1 1h2c.55 0 1-.45 1-1V3.91a1.5 1.5 0 1 1 1 0V5.5a2 2 0 0 1-2 2H8v1.59a1.5 1.5 0 1 1-1 0V7.5h-.5a2 2 0 0 1-2-2V3.91A1.5 1.5 0 0 1 3.5 2.5z" fill="${t.textMuted}"/>
-        <text x="16" y="10.5" class="mono" font-size="11" fill="${t.textSecondary}">${esc(formatNumber(repo.forkCount))}</text>
-      </g>
-    </g>
-  </g>`;
+    <text x="${xCols.lang}" y="29" class="sans" font-size="11.5" font-weight="500" fill="${t.ink}">${esc(langDisplay)}</text>
+    <text x="${xCols.status}" y="29" text-anchor="end" class="mono" font-size="11" font-weight="${isFresh ? '600' : '400'}" fill="${isFresh ? t.accent : t.inkMuted}">${esc(statusText)}</text>
+  </g>${
+    idx < repos.length - 1
+      ? `<line x1="32" y1="${y + rowH}" x2="868" y2="${y + rowH}" stroke="${t.rule}" stroke-width="1"/>`
+      : ''
+  }`;
     })
     .join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="280" viewBox="0 0 900 280" fill="none" role="img" aria-label="Featured and Active Repositories for ${esc(data.login)}">
-  <title>Active Repositories — @${esc(data.login)}</title>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="${totalH}" viewBox="0 0 900 ${totalH}" fill="none" role="img" aria-label="Selected Repositories for ${esc(data.login)}">
+  <title>Selected Repositories — @${esc(data.login)}</title>
   <defs>
-    <linearGradient id="${uid}-bg" x1="0" y1="0" x2="900" y2="280" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="${t.bgTop}"/>
-      <stop offset="100%" stop-color="${t.bgBottom}"/>
-    </linearGradient>
     <style>
       .sans { font-family: ${FONT_SANS}; }
-      .mono { font-family: ${FONT_MONO}; }
+      .mono { font-family: ${FONT_MONO}; font-variant-numeric: tabular-nums; }
     </style>
   </defs>
 
-  <rect x="0.75" y="0.75" width="898.5" height="278.5" rx="15.25" fill="url(#${uid}-bg)" stroke="${t.border}" stroke-width="1.5"/>
+  <rect x="0.5" y="0.5" width="899" height="${totalH - 1}" rx="3" fill="${t.canvasBg}" stroke="${t.rule}" stroke-width="1"/>
 
   <!-- Header -->
-  <g transform="translate(28, 22)">
-    <rect x="0" y="1" width="10" height="10" rx="2.5" fill="${t.live}"/>
-    <text x="18" y="10" class="mono" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="${t.textPrimary}">FEATURED &amp; ACTIVE REPOSITORIES</text>
-  </g>
-  <text x="872" y="32" text-anchor="end" class="mono" font-size="10.5" fill="${t.textMuted}">LIVE REPO INDEX · github.com/${esc(data.login)}</text>
-  <line x1="28" y1="46" x2="872" y2="46" stroke="${t.divider}" stroke-width="1"/>
+  <text x="32" y="28" class="sans" font-size="13.5" font-weight="700" fill="${t.ink}">Selected Repositories</text>
+  <text x="868" y="28" text-anchor="end" class="mono" font-size="10.5" fill="${t.inkMuted}">github.com/${esc(data.login)}</text>
+  <line x1="32" y1="42" x2="868" y2="42" stroke="${t.rule}" stroke-width="1"/>
 
-  ${cards}
+  <!-- Column Headers -->
+  <text x="48" y="60" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="${t.inkMuted}">REPOSITORY</text>
+  <text x="364" y="60" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="${t.inkMuted}">SUMMARY</text>
+  <text x="720" y="60" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="${t.inkMuted}">LANGUAGE</text>
+  <text x="868" y="60" text-anchor="end" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="${t.inkMuted}">STATUS</text>
+  <line x1="32" y1="69" x2="868" y2="69" stroke="${t.ruleStrong}" stroke-width="1"/>
+
+  ${rowsSvg}
 </svg>`;
 }
 
 function renderFooterSvg(mode, ts) {
   const t = THEMES[mode];
-  const uid = `footer-${mode}`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="74" viewBox="0 0 900 74" fill="none" role="img" aria-label="Deep Ocean Engineering Footer">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="44" viewBox="0 0 900 44" fill="none" role="img" aria-label="Agung Kurniawan Profile Colophon">
   <defs>
-    <linearGradient id="${uid}-bg" x1="0" y1="0" x2="900" y2="74" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="${t.bgTop}"/>
-      <stop offset="100%" stop-color="${t.bgBottom}"/>
-    </linearGradient>
-    <clipPath id="${uid}-clip">
-      <rect x="1" y="1" width="898" height="72" rx="13"/>
-    </clipPath>
     <style>
-      .mono { font-family: ${FONT_MONO}; }
+      .mono { font-family: ${FONT_MONO}; font-variant-numeric: tabular-nums; }
     </style>
   </defs>
 
-  <g clip-path="url(#${uid}-clip)">
-    <rect x="0" y="0" width="900" height="74" fill="url(#${uid}-bg)"/>
-    <path d="M0 44 C180 20, 360 64, 540 38 C700 18, 810 52, 900 32 L900 74 L0 74 Z" fill="${t.wave1}" opacity="${mode === 'dark' ? '0.45' : '0.55'}"/>
-    <path d="M0 54 C210 38, 390 68, 600 48 C750 34, 830 58, 900 46 L900 74 L0 74 Z" fill="${t.wave2}" opacity="${mode === 'dark' ? '0.52' : '0.62'}"/>
-    <path d="M0 44 C180 20, 360 64, 540 38 C700 18, 810 52, 900 32" stroke="${t.accent}" stroke-width="1" stroke-opacity="0.28" fill="none"/>
-
-    <text x="450" y="41" text-anchor="middle" class="mono" font-size="11" font-weight="600" letter-spacing="1.6" fill="${t.textSecondary}">BUILT FOR SCALE  ·  REAL-TIME TELEMETRY  ·  © ${ts.year} AGUNG KURNIAWAN</text>
-  </g>
-  <rect x="0.75" y="0.75" width="898.5" height="72.5" rx="13.25" stroke="${t.border}" stroke-width="1.5"/>
+  <rect x="0.5" y="0.5" width="899" height="43" rx="3" fill="${t.canvasBg}" stroke="${t.rule}" stroke-width="1"/>
+  <rect x="32" y="19" width="6" height="6" rx="1" fill="${t.accent}"/>
+  <text x="46" y="26" class="mono" font-size="10.5" fill="${t.inkSecondary}">8.2192° S, 114.3691° E · Banyuwangi, East Java</text>
+  <text x="868" y="26" text-anchor="end" class="mono" font-size="10.5" fill="${t.inkMuted}">@gungzzlee · Auto-synced ${esc(ts.short)}</text>
 </svg>`;
 }
 
@@ -1108,7 +966,19 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error('Failed to generate profile SVGs:', err);
-  process.exit(1);
-});
+export {
+  getWibTimestamp,
+  renderFooterSvg,
+  renderHeroSvg,
+  renderReposSpotlightSvg,
+  renderStatsDashboardSvg,
+};
+
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error('Failed to generate profile SVGs:', err);
+    process.exit(1);
+  });
+}
