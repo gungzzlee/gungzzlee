@@ -5,7 +5,7 @@
 </picture>
 
 <p>
-  <a href="https://gungzzleefy.com">gungzzleefy.com</a> ·
+  <a href="https://gungzzlee.vercel.app/">gungzzlee.com</a> ·
   <a href="https://www.linkedin.com/in/agung-k-74530028b/">LinkedIn</a> ·
   <a href="https://instagram.com/agungkurniawan.id">Instagram</a> ·
   <a href="mailto:agungklewang26@gmail.com">agungklewang26@gmail.com</a>

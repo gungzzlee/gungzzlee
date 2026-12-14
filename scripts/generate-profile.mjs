@@ -582,7 +582,7 @@ function renderHeroSvg(data, mode, ts) {
   const specRows = [
     { key: 'BASE', value: formatLocation(data.location) },
     { key: 'DEGREE', value: 'B.Sc. Informatics Eng.' },
-    { key: 'PORTFOLIO', value: 'gungzzleefy.com' },
+    { key: 'PORTFOLIO', value: 'gungzzlee.com' },
     { key: 'THESIS', value: 'SIBI Sign Language CV', mark: true },
   ];
 
