@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="74" viewBox="0 0 900 74" fill="none" role="img" aria-label="Deep Ocean Engineering Footer">
+  <defs>
+    <linearGradient id="footer-light-bg" x1="0" y1="0" x2="900" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FBFE"/>
+      <stop offset="100%" stop-color="#EEF5FB"/>
+    </linearGradient>
+    <clipPath id="footer-light-clip">
+      <rect x="1" y="1" width="898" height="72" rx="13"/>
+    </clipPath>
+    <style>
+      .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#footer-light-clip)">
+    <rect x="0" y="0" width="900" height="74" fill="url(#footer-light-bg)"/>
+    <path d="M0 44 C180 20, 360 64, 540 38 C700 18, 810 52, 900 32 L900 74 L0 74 Z" fill="#DCEEFB" opacity="0.55"/>
+    <path d="M0 54 C210 38, 390 68, 600 48 C750 34, 830 58, 900 46 L900 74 L0 74 Z" fill="#CBE4F7" opacity="0.62"/>
+    <path d="M0 44 C180 20, 360 64, 540 38 C700 18, 810 52, 900 32" stroke="#0284C7" stroke-width="1" stroke-opacity="0.28" fill="none"/>
+
+    <text x="450" y="41" text-anchor="middle" class="mono" font-size="11" font-weight="600" letter-spacing="1.6" fill="#3B596E">BUILT FOR SCALE  ·  REAL-TIME TELEMETRY  ·  © 2026 AGUNG KURNIAWAN</text>
+  </g>
+  <rect x="0.75" y="0.75" width="898.5" height="72.5" rx="13.25" stroke="#D0E2F0" stroke-width="1.5"/>
+</svg>
