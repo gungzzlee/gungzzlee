@@ -11,7 +11,7 @@
 
   <!-- Section Header -->
   <text x="32" y="28" class="sans" font-size="13.5" font-weight="700" fill="#F0F3F6">Activity &amp; Language Breakdown</text>
-  <text x="868" y="28" text-anchor="end" class="mono" font-size="10.5" fill="#848D97">SNAPSHOT · 21 Dec 2026 · 10:38 WIB</text>
+  <text x="868" y="28" text-anchor="end" class="mono" font-size="10.5" fill="#848D97">SNAPSHOT · 21 Dec 2026 · 20:59 WIB</text>
   <line x1="32" y1="42" x2="868" y2="42" stroke="#262D37" stroke-width="1"/>
 
   <!-- Top Summary Strip -->
