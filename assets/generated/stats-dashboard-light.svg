@@ -11,7 +11,7 @@
 
   <!-- Section Header -->
   <text x="32" y="28" class="sans" font-size="13.5" font-weight="700" fill="#111418">Activity &amp; Language Breakdown</text>
-  <text x="868" y="28" text-anchor="end" class="mono" font-size="10.5" fill="#59636E">SNAPSHOT · 25 Dec 2026 · 05:26 WIB</text>
+  <text x="868" y="28" text-anchor="end" class="mono" font-size="10.5" fill="#59636E">SNAPSHOT · 25 Dec 2026 · 11:15 WIB</text>
   <line x1="32" y1="42" x2="868" y2="42" stroke="#D8DEE4" stroke-width="1"/>
 
   <!-- Top Summary Strip -->
@@ -33,7 +33,7 @@
 
   <!-- Left: 16-Week Bar Histogram -->
   <text x="32" y="138" class="sans" font-size="12.5" font-weight="600" fill="#111418">Weekly Output <tspan font-weight="400" fill="#59636E">(16 weeks)</tspan></text>
-  <text x="516" y="138" text-anchor="end" class="mono" font-size="10.5" fill="#59636E">PEAK 25/WK</text>
+  <text x="516" y="138" text-anchor="end" class="mono" font-size="10.5" fill="#59636E">PEAK 27/WK</text>
 
   
   <line x1="62" y1="258.0" x2="516" y2="258.0" stroke="#9CA6B2" stroke-width="1"/>
@@ -46,8 +46,8 @@
   
     <rect x="66.7" y="244.9" width="19" height="13.1" rx="1" fill="#CBD3DC"/>
     <rect x="95.1" y="254.0" width="19" height="4.0" rx="1" fill="#CBD3DC"/>
-    <rect x="123.4" y="175.9" width="19" height="82.1" rx="1" fill="#C93B0B"/><text x="132.9" y="169.9" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#C93B0B">25</text>
-    <rect x="151.8" y="244.9" width="19" height="13.1" rx="1" fill="#CBD3DC"/>
+    <rect x="123.4" y="169.3" width="19" height="88.7" rx="1" fill="#C93B0B"/><text x="132.9" y="163.3" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#C93B0B">27</text>
+    <rect x="151.8" y="251.4" width="19" height="6.6" rx="1" fill="#CBD3DC"/>
     <rect x="180.2" y="256.0" width="19" height="2.0" rx="1" fill="#D8DEE4"/>
     <rect x="208.6" y="238.3" width="19" height="19.7" rx="1" fill="#CBD3DC"/>
     <rect x="236.9" y="244.9" width="19" height="13.1" rx="1" fill="#CBD3DC"/>
@@ -58,8 +58,8 @@
     <rect x="378.8" y="256.0" width="19" height="2.0" rx="1" fill="#D8DEE4"/>
     <rect x="407.2" y="248.1" width="19" height="9.9" rx="1" fill="#CBD3DC"/>
     <rect x="435.6" y="218.6" width="19" height="39.4" rx="1" fill="#CBD3DC"/>
-    <rect x="463.9" y="218.6" width="19" height="39.4" rx="1" fill="#CBD3DC"/>
-    <rect x="492.3" y="251.4" width="19" height="6.6" rx="1" fill="#59636E"/>
+    <rect x="463.9" y="215.3" width="19" height="42.7" rx="1" fill="#CBD3DC"/>
+    <rect x="492.3" y="254.0" width="19" height="4.0" rx="1" fill="#59636E"/>
 
   <text x="76.2" y="276" text-anchor="middle" class="mono" font-size="9.5" fill="#59636E">Sep</text><text x="189.7" y="276" text-anchor="middle" class="mono" font-size="9.5" fill="#59636E">Oct</text><text x="331.6" y="276" text-anchor="middle" class="mono" font-size="9.5" fill="#59636E">Nov</text><text x="445.1" y="276" text-anchor="middle" class="mono" font-size="9.5" fill="#59636E">Dec</text>
 
