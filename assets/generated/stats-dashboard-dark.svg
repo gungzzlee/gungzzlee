@@ -11,7 +11,7 @@
 
   <!-- Section Header -->
   <text x="32" y="28" class="sans" font-size="13.5" font-weight="700" fill="#F0F3F6">Activity &amp; Language Breakdown</text>
-  <text x="868" y="28" text-anchor="end" class="mono" font-size="10.5" fill="#848D97">SNAPSHOT · 28 Dec 2026 · 22:22 WIB</text>
+  <text x="868" y="28" text-anchor="end" class="mono" font-size="10.5" fill="#848D97">SNAPSHOT · 29 Dec 2026 · 08:25 WIB</text>
   <line x1="32" y1="42" x2="868" y2="42" stroke="#262D37" stroke-width="1"/>
 
   <!-- Top Summary Strip -->
@@ -33,7 +33,7 @@
 
   <!-- Left: 16-Week Bar Histogram -->
   <text x="32" y="138" class="sans" font-size="12.5" font-weight="600" fill="#F0F3F6">Weekly Output <tspan font-weight="400" fill="#848D97">(16 weeks)</tspan></text>
-  <text x="516" y="138" text-anchor="end" class="mono" font-size="10.5" fill="#848D97">PEAK 24/WK</text>
+  <text x="516" y="138" text-anchor="end" class="mono" font-size="10.5" fill="#848D97">PEAK 22/WK</text>
 
   
   <line x1="62" y1="258.0" x2="516" y2="258.0" stroke="#3B4451" stroke-width="1"/>
@@ -45,19 +45,19 @@
 
   
     <rect x="66.7" y="242.7" width="19" height="15.3" rx="1" fill="#3B4554"/>
-    <rect x="95.1" y="242.7" width="19" height="15.3" rx="1" fill="#3B4554"/>
-    <rect x="123.4" y="166.0" width="19" height="92.0" rx="1" fill="#FF6B3D"/><text x="132.9" y="160.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#FF6B3D">24</text>
+    <rect x="95.1" y="235.0" width="19" height="23.0" rx="1" fill="#3B4554"/>
+    <rect x="123.4" y="173.7" width="19" height="84.3" rx="1" fill="#FF6B3D"/><text x="132.9" y="167.7" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#FF6B3D">22</text>
     <rect x="151.8" y="250.3" width="19" height="7.7" rx="1" fill="#3B4554"/>
-    <rect x="180.2" y="250.3" width="19" height="7.7" rx="1" fill="#3B4554"/>
+    <rect x="180.2" y="242.7" width="19" height="15.3" rx="1" fill="#3B4554"/>
     <rect x="208.6" y="235.0" width="19" height="23.0" rx="1" fill="#3B4554"/>
-    <rect x="236.9" y="250.3" width="19" height="7.7" rx="1" fill="#3B4554"/>
+    <rect x="236.9" y="256.0" width="19" height="2.0" rx="1" fill="#262D37"/>
     <rect x="265.3" y="227.3" width="19" height="30.7" rx="1" fill="#3B4554"/>
     <rect x="293.7" y="256.0" width="19" height="2.0" rx="1" fill="#262D37"/>
-    <rect x="322.1" y="246.5" width="19" height="11.5" rx="1" fill="#3B4554"/>
-    <rect x="350.4" y="242.7" width="19" height="15.3" rx="1" fill="#3B4554"/>
-    <rect x="378.8" y="256.0" width="19" height="2.0" rx="1" fill="#262D37"/>
-    <rect x="407.2" y="208.2" width="19" height="49.8" rx="1" fill="#3B4554"/>
-    <rect x="435.6" y="215.8" width="19" height="42.2" rx="1" fill="#3B4554"/>
+    <rect x="322.1" y="231.2" width="19" height="26.8" rx="1" fill="#3B4554"/>
+    <rect x="350.4" y="256.0" width="19" height="2.0" rx="1" fill="#262D37"/>
+    <rect x="378.8" y="254.0" width="19" height="4.0" rx="1" fill="#3B4554"/>
+    <rect x="407.2" y="204.3" width="19" height="53.7" rx="1" fill="#3B4554"/>
+    <rect x="435.6" y="223.5" width="19" height="34.5" rx="1" fill="#3B4554"/>
     <rect x="463.9" y="238.8" width="19" height="19.2" rx="1" fill="#3B4554"/>
     <rect x="492.3" y="250.3" width="19" height="7.7" rx="1" fill="#8B949E"/>
 
